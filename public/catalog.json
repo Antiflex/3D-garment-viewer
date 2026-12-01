@@ -1,0 +1,121 @@
+{
+  "avatars": {
+    "male": {
+      "label": "Homme",
+      "modelUrl": "./models/avatar_male.glb",
+      "morphKey": "fit_male"
+    },
+    "female": {
+      "label": "Femme",
+      "modelUrl": "./models/avatar_female.glb",
+      "morphKey": "fit_female"
+    }
+  },
+  "garments": [
+    {
+      "id": "toque_chef_01",
+      "name": "Toque de Cuisine",
+      "slot": "head",
+      "layer": 2,
+      "modelUrl": "./models/toque_chef.glb",
+      "defaultVariant": "white_classic",
+      "variants": [
+        {
+          "id": "white_classic",
+          "label": "Blanc Classique",
+          "type": "color",
+          "swatch": "#f5f5f5",
+          "tint": "#ffffff",
+          "roughness": 0.85
+        },
+        {
+          "id": "black_chef",
+          "label": "Noir Anthracite",
+          "type": "color",
+          "swatch": "#242629",
+          "tint": "#2c2e33",
+          "roughness": 0.85
+        }
+      ]
+    },
+    {
+      "id": "jacket_chef_01",
+      "name": "Veste de Cuisine",
+      "slot": "torso",
+      "layer": 3,
+      "shrinksSlots": ["torso_under"],
+      "modelUrl": "./models/jacket_chef.glb",
+      "defaultVariant": "white_piping",
+      "variants": [
+        {
+          "id": "white_piping",
+          "label": "Blanc",
+          "type": "color",
+          "swatch": "#f4f4f2",
+          "tint": "#ffffff",
+          "roughness": 0.8
+        },
+        {
+          "id": "navy_blue",
+          "label": "Bleu Marine",
+          "type": "color",
+          "swatch": "#1e2d42",
+          "tint": "#243752",
+          "roughness": 0.82
+        },
+        {
+          "id": "burgundy",
+          "label": "Bordeaux",
+          "type": "color",
+          "swatch": "#5e1f28",
+          "tint": "#6e232e",
+          "roughness": 0.82
+        }
+      ]
+    },
+    {
+      "id": "pants_chef_01",
+      "name": "Pantalon de Cuisine",
+      "slot": "legs",
+      "layer": 2,
+      "modelUrl": "./models/pants_chef.glb",
+      "defaultVariant": "black_solid",
+      "variants": [
+        {
+          "id": "black_solid",
+          "label": "Noir Uni",
+          "type": "color",
+          "swatch": "#202124",
+          "tint": "#26282c",
+          "roughness": 0.85
+        },
+        {
+          "id": "houndstooth_bw",
+          "label": "Pied-de-Poule N&B",
+          "type": "pattern",
+          "swatchPattern": "houndstooth",
+          "swatch": "#8c8c8c",
+          "tint": "#ffffff",
+          "textures": {
+            "map": "./textures/pants/houndstooth_basecolor.webp"
+          },
+          "pendingTexture": true,
+          "roughness": 0.88
+        },
+        {
+          "id": "striped_grey",
+          "label": "Rayures Tennis",
+          "type": "pattern",
+          "swatchPattern": "stripes",
+          "swatch": "#3b424c",
+          "tint": "#ffffff",
+          "textures": {
+            "map": "./textures/pants/striped_basecolor.webp"
+          },
+          "pendingTexture": true,
+          "roughness": 0.88
+        }
+      ]
+    }
+  ]
+}
