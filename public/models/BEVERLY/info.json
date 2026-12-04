@@ -1,0 +1,14 @@
+{
+  "name": "Pantalon Beverly",
+  "description": "Pantalón corte chino.\n· Cierre con cremallera y botón al tono.\n· Trabillas en la cintura para cinturón.\n· Bolsillos a las costuras laterales.\n· Bolsillo porta monedero en el lado derecho.\n· Bolsillo trasero de ojal con botón en el lado derecho.\n· Costura de refuerzo en los tiros delantero y trasero.",
+  "defaultVariant": "Beige",
+  "slot": "bottom",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

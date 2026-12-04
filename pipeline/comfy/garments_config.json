@@ -1,0 +1,38 @@
+{
+  "comfy_url": "http://127.0.0.1:8000",
+  "comfy_input_dir": "ComfyUI/input",
+  "comfy_output_dir": "ComfyUI/output",
+  "models_root": "public/models",
+  "api_workflow_path": "pipeline/comfy/workflow_trellis2_api.json",
+  "garments": [
+    {
+      "id": "jacket_chef_01",
+      "name": "Veste de Cuisine",
+      "description": "Veste croisee a col officier, coupe homme et femme.",
+      "category": "top",
+      "slot": "torso",
+      "layer": 3,
+      "imported_model": null,
+      "base": {
+        "id": "white_classic",
+        "image": "refs/jacket_white.jpg",
+        "label": "Blanc Classique",
+        "swatch": "#f4f4f2"
+      },
+      "variants": [
+        {
+          "id": "red",
+          "image": "refs/jacket_red.jpg",
+          "label": "Rouge Carmin",
+          "swatch": "#9e1b24"
+        },
+        {
+          "id": "pistachio",
+          "image": "refs/jacket_pistachio.jpg",
+          "label": "Pistache",
+          "swatch": "#93c572"
+        }
+      ]
+    }
+  ]
+}

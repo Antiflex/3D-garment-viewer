@@ -1,0 +1,14 @@
+{
+  "name": "Camisa Cuello Mao Manga Larga Gabin",
+  "description": "Camisa mujer manga larga. Cuello Mao. Corte Slim Fit.",
+  "defaultVariant": "Negro",
+  "slot": "torso",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

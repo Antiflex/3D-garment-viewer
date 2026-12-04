@@ -1,0 +1,14 @@
+{
+  "name": "Delantal Peto Maui",
+  "description": "Delantal peto Maui. Tirantes cruzados en espalda para evitar la sobrecarga cervical. Bolsillo central con dos compartimentos.",
+  "defaultVariant": "Petrol",
+  "slot": "torso",
+  "layer": 2,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

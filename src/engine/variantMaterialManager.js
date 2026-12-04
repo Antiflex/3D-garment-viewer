@@ -3,165 +3,155 @@ import * as THREE from "three";
 
 const textureLoader = new THREE.TextureLoader();
 const textureCache = new Map();
-const originalMaps = new WeakMap();
 
-/**
- * Generate a lightweight procedural pattern texture on an offscreen canvas
- * when a pattern variant texture has not been baked yet.
- */
-function createProceduralFallbackPattern(patternType = "stripes") {
-  const cacheKey = `__fallback_${patternType}`;
-  if (textureCache.has(cacheKey)) {
-    return textureCache.get(cacheKey);
-  }
+function loadTexture(url, isSRGB = false) {
+  if (!url) return Promise.resolve(null);
+  const key = `${url}::${isSRGB ? "srgb" : "linear"}`;
+  if (textureCache.has(key)) return Promise.resolve(textureCache.get(key));
 
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-
-  if (patternType === "houndstooth") {
-    ctx.fillStyle = "#e8e8e8";
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#222428";
-    const step = 32;
-    for (let y = 0; y < size; y += step) {
-      for (let x = 0; x < size; x += step) {
-        if (((x + y) / step) % 2 === 0) {
-          ctx.fillRect(x, y, step, step);
-          ctx.beginPath();
-          ctx.moveTo(x + step, y);
-          ctx.lineTo(x + step * 1.5, y);
-          ctx.lineTo(x + step, y + step * 0.5);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-    }
-  } else {
-    // Classic chef pinstripe fallback
-    ctx.fillStyle = "#262b33";
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#d5dae0";
-    for (let x = 0; x < size; x += 24) {
-      ctx.fillRect(x, 0, 4, size);
-    }
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.flipY = false;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-
-  textureCache.set(cacheKey, tex);
-  return tex;
-}
-
-function loadGltfTexture(url) {
-  if (textureCache.has(url)) {
-    return Promise.resolve(textureCache.get(url));
-  }
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     textureLoader.load(
       url,
       (tex) => {
         tex.flipY = false;
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         tex.needsUpdate = true;
-        textureCache.set(url, tex);
+        textureCache.set(key, tex);
         resolve(tex);
       },
       undefined,
-      (err) => reject(err)
+      () => resolve(null)
     );
   });
 }
 
-/**
- * Apply a color or pattern variant to all garment meshes inside a loaded GLTF scene.
- */
-export async function applyGarmentVariant(garmentRoot, variant) {
-  if (!garmentRoot || !variant) return;
-
-  const meshes = [];
-  garmentRoot.traverse((child) => {
-    if (child.isMesh && child.material) {
-      meshes.push(child);
-    }
-  });
-
-  // Cache original baseColor map from TRELLIS.2/Blender export on first run
-  for (const mesh of meshes) {
-    const mat = mesh.material;
-    if (!originalMaps.has(mat)) {
-      originalMaps.set(mat, mat.map || null);
-    }
-  }
-
-  let resolvedMap = null;
-  if (variant.type === "pattern") {
-    const mapUrl = variant.textures?.map;
-    if (mapUrl && !variant.pendingTexture) {
-      try {
-        resolvedMap = await loadGltfTexture(mapUrl);
-      } catch {
-        resolvedMap = createProceduralFallbackPattern(variant.swatchPattern);
-      }
-    } else if (mapUrl) {
-      // Attempt loading real texture first; fall back silently to procedural pattern
-      try {
-        resolvedMap = await loadGltfTexture(mapUrl);
-      } catch {
-        resolvedMap = createProceduralFallbackPattern(variant.swatchPattern);
-      }
-    } else {
-      resolvedMap = createProceduralFallbackPattern(variant.swatchPattern);
-    }
-  }
-
-  for (const mesh of meshes) {
-    const mat = mesh.material;
-    if (variant.type === "pattern" && resolvedMap) {
-      mat.map = resolvedMap;
-      mat.color.set(variant.tint || "#ffffff");
-    } else {
-      mat.map = originalMaps.get(mat) || null;
-      mat.color.set(variant.tint || "#ffffff");
-    }
-
-    if (typeof variant.roughness === "number") {
-      mat.roughness = variant.roughness;
-    }
-    mat.needsUpdate = true;
-  }
+function findCaseInsensitiveFile(filesList, targetName) {
+  if (!filesList) return null;
+  const lowerTarget = targetName.toLowerCase();
+  return filesList.find((f) => f.toLowerCase() === lowerTarget) || null;
 }
 
 /**
- * Synchronize Blender-generated Morph Targets (fit_male, fit_female, shrink_under)
- * on a garment mesh according to active gender and layering state.
+ * Resolve Garment.glb URL: uses defaultVariant folder immediately on fast-path,
+ * or checks variant folder first if > 2 files exist.
+ */
+export function resolveGarmentModelUrl(baseModelsPath, garment, variant) {
+  const defaultFolder = `${baseModelsPath}/${garment.folder}/${garment.defaultVariant}`;
+  if (!variant || variant.isDefault || variant.fastPathTwoFiles) {
+    return `${defaultFolder}/Garment.glb`;
+  }
+  const customGlb = findCaseInsensitiveFile(variant.files, "Garment.glb");
+  return customGlb
+    ? `${baseModelsPath}/${variant.folder}/${customGlb}`
+    : `${defaultFolder}/Garment.glb`;
+}
+
+/**
+ * Resolve all PBR texture URLs (Base.png, Metallic.png, Roughness.png, AO.png, Normal.png)
+ * with fast-path optimization when variant folder contains only 2 files.
+ */
+export function resolveVariantTextureUrls(baseModelsPath, garment, variant) {
+  const defaultFolder = `${baseModelsPath}/${garment.folder}/${garment.defaultVariant}`;
+  const variantFolder = variant ? `${baseModelsPath}/${variant.folder}` : defaultFolder;
+
+  // Fast-path: 2 files in variant folder = Base.png + Preview.*, everything else from defaultVariant
+  if (variant && !variant.isDefault && variant.fastPathTwoFiles) {
+    const baseFile = findCaseInsensitiveFile(variant.files, "Base.png") || "Base.png";
+    return {
+      base: `${variantFolder}/${baseFile}`,
+      metallic: `${defaultFolder}/Metallic.png`,
+      roughness: `${defaultFolder}/Roughness.png`,
+      ao: `${defaultFolder}/AO.png`,
+      normal: `${defaultFolder}/Normal.png`,
+    };
+  }
+
+  const pickUrl = (filename) => {
+    if (variant && !variant.isDefault) {
+      const overrideFile = findCaseInsensitiveFile(variant.files, filename);
+      if (overrideFile) return `${variantFolder}/${overrideFile}`;
+    }
+    const baseFile = findCaseInsensitiveFile(garment.defaultFiles, filename) || filename;
+    return `${defaultFolder}/${baseFile}`;
+  };
+
+  return {
+    base: pickUrl("Base.png"),
+    metallic: pickUrl("Metallic.png"),
+    roughness: pickUrl("Roughness.png"),
+    ao: pickUrl("AO.png"),
+    normal: pickUrl("Normal.png"),
+  };
+}
+
+/**
+ * Apply resolved PBR textures and scalar overrides to a loaded Garment.glb scene.
+ */
+export async function applyGarmentVariant(garmentRoot, baseModelsPath, garment, variant) {
+  if (!garmentRoot || !garment) return;
+
+  const matConfig = {
+    roughnessFactor: 1.0,
+    metallicFactor: 1.0,
+    aoIntensity: 1.0,
+    normalScale: 1.0,
+    doubleSided: false,
+    ...(garment.defaultMaterial || {}),
+    ...(variant?.material || {}),
+  };
+
+  const urls = resolveVariantTextureUrls(baseModelsPath, garment, variant);
+
+  const [baseTex, metallicTex, roughnessTex, aoTex, normalTex] = await Promise.all([
+    loadTexture(urls.base, true),
+    loadTexture(urls.metallic, false),
+    loadTexture(urls.roughness, false),
+    loadTexture(urls.ao, false),
+    loadTexture(urls.normal, false),
+  ]);
+
+  garmentRoot.traverse((child) => {
+    if (!child.isMesh || !child.material) return;
+    const mat = child.material;
+
+    if (baseTex) {
+      mat.map = baseTex;
+      mat.color.set("#ffffff");
+    }
+    if (metallicTex) mat.metalnessMap = metallicTex;
+    if (roughnessTex) mat.roughnessMap = roughnessTex;
+    if (normalTex) {
+      mat.normalMap = normalTex;
+      if (mat.normalScale) mat.normalScale.set(matConfig.normalScale, matConfig.normalScale);
+    }
+    if (aoTex) {
+      if (!child.geometry.attributes.uv1 && child.geometry.attributes.uv) {
+        child.geometry.setAttribute("uv1", child.geometry.attributes.uv);
+      }
+      mat.aoMap = aoTex;
+      mat.aoMapIntensity = matConfig.aoIntensity;
+    }
+
+    mat.roughness = matConfig.roughnessFactor;
+    mat.metalness = matConfig.metallicFactor;
+    mat.side = matConfig.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
+    mat.needsUpdate = true;
+  });
+}
+
+/**
+ * Synchronize Blender Shape Keys (fit_male, fit_female, shrink_under) on Garment.glb.
  */
 export function updateGarmentMorphs(garmentRoot, gender, isShrunkUnder = false) {
   if (!garmentRoot) return;
 
   garmentRoot.traverse((child) => {
-    if (!child.isMesh || !child.morphTargetDictionary || !child.morphTargetInfluences) {
-      return;
-    }
+    if (!child.isMesh || !child.morphTargetDictionary || !child.morphTargetInfluences) return;
     const dict = child.morphTargetDictionary;
     const inf = child.morphTargetInfluences;
 
-    if ("fit_male" in dict) {
-      inf[dict["fit_male"]] = gender === "male" ? 1.0 : 0.0;
-    }
-    if ("fit_female" in dict) {
-      inf[dict["fit_female"]] = gender === "female" ? 1.0 : 0.0;
-    }
-    if ("shrink_under" in dict) {
-      inf[dict["shrink_under"]] = isShrunkUnder ? 1.0 : 0.0;
-    }
+    if ("fit_male" in dict) inf[dict["fit_male"]] = gender === "male" ? 1.0 : 0.0;
+    if ("fit_female" in dict) inf[dict["fit_female"]] = gender === "female" ? 1.0 : 0.0;
+    if ("shrink_under" in dict) inf[dict["shrink_under"]] = isShrunkUnder ? 1.0 : 0.0;
   });
 }

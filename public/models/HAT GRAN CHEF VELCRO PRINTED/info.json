@@ -1,0 +1,14 @@
+{
+  "name": "Gorro Gran Chef Velcro",
+  "description": "El Gorro Gran Chef Velcro Estampado es el complemento ideal para chefs y cocineros que buscan un toque de personalidad en su uniforme sin renunciar a la comodidad y funcionalidad. Diseñado en talla única y con ajuste de velcro, se adapta fácilmente a un perímetro de 54 cm a 60 cm, ofreciendo un ajuste seguro y confortable.\nFabricado en sarga Bari 100% poliéster (208 gr/m²), este gorro destaca por su durabilidad, transpirabilidad y resistencia al uso diario en cocinas profesionales. Además, su tejido sublimado permite mantener los estampados vivos y nítidos por más tiempo.\nDisponible en estampados originales y modernos como bife, aguacate, col, tacofest, menú, táctico y rayo, este gorro aporta un toque único y diferenciador a tu vestimenta profesional.",
+  "defaultVariant": "Black",
+  "slot": "Head",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

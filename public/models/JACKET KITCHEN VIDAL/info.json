@@ -1,0 +1,14 @@
+{
+  "name": "Chaqueta Cocina Vidal",
+  "description": "La chaqueta de cocina de hombre VIDAL presenta un diseño elegante con manga larga, cuello mao, y cierre cruzado mediante botones de presión ocultos. El cuello mao le brinda un toque distintivo de estilo mientras que los puños vueltos añaden comodidad y un ajuste seguro.\nEstá confeccionada en microfibra de 100% poliéster, un tejido de alto rendimiento que es anti-bacterias, altamente transpirable, tolerante a salpicaduras de lejía diluida en agua y se seca rápidamente. Además, la microfibra es repelente al cabello y pelo de mascotas, lo que ayuda a mantener una apariencia fresca y limpia.\nLa inclusión de tejido técnico Aerosilver en la espalda de la chaqueta proporciona transpirabilidad y ayuda a mantener un ambiente higiénico al prevenir la proliferación de bacterias y olores desagradables.\nEsta chaquetilla de cocina es ideal para cocineros y chefs en hostelería, restaurantes y entornos de cocina en general.\nEsta chaqueta está disponible en diferentes modelos, incluyendo una versión de manga corta (referencia 944200) y una versión para mujeres (referencia 948500), lo que permite a los equipos mantener una apariencia uniforme en su lugar de trabajo.",
+  "defaultVariant": "Navy",
+  "slot": "torso",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

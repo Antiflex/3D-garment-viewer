@@ -1,0 +1,14 @@
+{
+  "name": "Delantal Dacosta",
+  "description": "Delantal corto vaquero.\n· Dos cintas a contraste de sarga para ajustar en la cintura.\n· Bolsillo frontal con costura central que divide el bolsillo en dos.\n· Bolsillo para bolígrafo en lateral derecho.\n· Un bolsillo interno en lateral izquierdo.\n· Etiquetado Roly WRK exterior.",
+  "defaultVariant": "Jean",
+  "slot": "torso",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}

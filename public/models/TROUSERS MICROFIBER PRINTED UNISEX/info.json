@@ -1,0 +1,14 @@
+{
+  "name": "Pantalon Microfibra Unisex",
+  "description": "El Pantalón Microfibra Estampado Unisex combina comodidad, ligereza y un diseño moderno para ofrecer una prenda ideal para profesionales que buscan funcionalidad sin renunciar al estilo. Su tejido sublimado en microfibra 100% poliéster (148 gr/m²) es altamente transpirable, de secado rápido y resistente al desgaste, perfecto para largas jornadas laborales. Tejido resistente a las salpicaduras de lejía diluida en agua.\nSu diseño semi ajustado incluye una cintura elástica de 4 cm con cinturón incorporado y cordón ajustable con terminales, garantizando un ajuste seguro y personalizado. Además, cuenta con dos bolsillos interiores en la cadera y un bolsillo de parche trasero, ofreciendo espacio práctico para herramientas y accesorios esenciales.\nDisponible en estampados exclusivos: Bife, Aguacate, Col, Tacofest, Menú, Táctico y Rayo, ideales para aportar un toque distintivo y original a cualquier uniforme.",
+  "defaultVariant": "Black",
+  "slot": "bottom",
+  "layer": 1,
+  "defaultMaterial": {
+    "roughnessFactor": 1.0,
+    "metallicFactor": 1.0,
+    "aoIntensity": 1.0,
+    "normalScale": 1.0,
+    "doubleSided": false
+  }
+}
